@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunucu Paneli</title>
+<link rel="stylesheet" href="/brand.css">
+<style>
+body{background:#111;color:var(--off);min-height:100%}
+#gate{position:fixed;inset:0;background:var(--green);color:#111;display:grid;place-items:center;padding:20px;z-index:5}
+#gate form{background:#fff;border-radius:24px;padding:28px;box-shadow:10px 10px 0 #111;display:grid;gap:14px;width:min(380px,100%)}
+#gate input{font:16px var(--body);padding:12px 14px;border:2px solid #111;border-radius:12px}
+#gate .err{color:var(--red);font-weight:800;min-height:1.2em}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:var(--green);color:#111;flex-wrap:wrap}
+header .logo{font-size:26px}
+header .tag{font-weight:900}
+header .sp{flex:1}
+.conn{font-weight:800;font-size:13px;background:#111;color:#fff;border-radius:999px;padding:5px 12px}
+.conn.off{background:var(--red)}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;padding:18px 22px}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.card{background:#1c1c1c;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card h2 small{font:800 12px var(--body);opacity:.6}
+.preview{display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:start}
+.preview figure{margin:0}
+.preview img,.preview .ph{width:100%;aspect-ratio:16/9;border-radius:10px;display:block;background:#000;object-fit:contain}
+.preview .ph{display:grid;place-items:center;font:400 22px var(--display);text-align:center;padding:10px}
+.preview figcaption{font:800 12px var(--body);opacity:.65;margin-top:6px}
+.big{font:400 52px/1 var(--display);color:var(--green);font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#333;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.ctr{display:flex;gap:10px;flex-wrap:wrap}
+.ctr button{background:#fff;color:#111}
+.ctr .prim{background:var(--green);color:#111;font-size:18px;padding:14px 30px}
+.ctr .y{background:var(--yellow);color:#111}.ctr .p{background:var(--pink);color:#111}.ctr .b{background:var(--blue);color:#fff}.ctr .o{background:var(--orange);color:#111}
+.ctr .ghost{background:transparent;color:#fff;border:2px solid #555}
+.phase{font:900 13px var(--body);background:var(--yellow);color:#111;border-radius:999px;padding:4px 12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:#262626;border-radius:14px;padding:12px}.kpi b{display:block;font:400 34px/1 var(--display)}.kpi span{font:800 12px var(--body);opacity:.7}
+.plist{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.pr{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:#262626;border-radius:12px;padding:8px 10px;font-weight:700}.pr.new{animation:pop .35s}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.dot{width:10px;height:10px;border-radius:50%;background:#555}.dot.on{background:var(--green);box-shadow:0 0 0 3px #21c25e33}
+.st{font:800 11px var(--body);border-radius:999px;padding:3px 9px;background:#333}
+.st.attach{background:var(--blue)}.st.home{background:var(--yellow);color:#111}.st.toaster{background:var(--pink);color:#111}.st.done{background:var(--green);color:#111}
+.x{background:none;color:#888;padding:0 6px;min-height:28px;font-size:18px}
+.gstat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gstat div{border-radius:12px;padding:10px;color:#111;font:800 12px var(--body)}.gstat b{display:block;font:400 30px/1 var(--display)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:right;font:900 11px var(--body);opacity:.6;padding:6px}
+th:nth-child(-n+2){text-align:left}
+td{padding:7px 6px;border-top:1px solid #333;text-align:right;font-variant-numeric:tabular-nums}
+td:nth-child(-n+2){text-align:left}
+td.t{font-family:var(--display);color:var(--yellow)}
+.links{font-size:13px;display:flex;gap:14px;flex-wrap:wrap;opacity:.85}
+.links a{color:var(--green);font-weight:800}
+.qrmini{display:flex;gap:12px;align-items:center}
+.qrmini img{width:96px;height:96px;border-radius:8px;background:#fff;padding:4px}
+.note{font-size:12px;opacity:.6}
+.danger button{background:#2a2a2a;color:#ff8a7a;border:2px solid #533}
+</style></head>
+<body>
+<div id="gate"><form id="gf"><div class="logo" style="font-size:30px"></div><b>SUNUCU PANELİ</b><input id="pw" type="password" placeholder="Şifre" autocomplete="current-password" required><div class="err" id="gerr"></div><button type="submit">Giriş</button></form></div>
+
+<header><span class="logo"></span><span class="tag">HOST PANEL</span><span class="phase" id="phase">LOBBY</span><span class="sp"></span><span class="conn" id="conn">bağlanıyor…</span></header>
+
+<main>
+<div style="display:flex;flex-direction:column;gap:18px">
+  <section class="card">
+    <h2>SUNUM KONTROLLERİ <small>Klavye: → / Boşluk ileri · ← geri</small></h2>
+    <div class="preview">
+      <figure><img id="cur" alt=""><div class="ph" id="curPh" style="display:none"></div><figcaption>ŞU ANDA PROJEKSİYONDA</figcaption></figure>
+      <figure><img id="nxt" alt=""><div class="ph" id="nxtPh" style="display:none;background:#262626"></div><figcaption>SIRADAKİ</figcaption></figure>
+    </div>
+    <div style="display:flex;align-items:end;gap:16px"><div class="big" id="num">00 / 00</div><div style="flex:1"><div class="bar"><i id="prog" style="width:0"></i></div><div class="note" id="progTxt" style="margin-top:6px"></div></div></div>
+    <div class="ctr">
+      <button class="prim" id="bStart">SUNUMU BAŞLAT</button>
+      <button id="bPrev">← ÖNCEKİ</button>
+      <button class="prim" id="bNext">SONRAKİ →</button>
+      <button class="o" id="bEnd">SUNUMU BİTİR</button>
+      <button class="y" id="bGames">START PRODUCT TESTS</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>OYUN DURUMU <small id="gsub">Testler kapalı</small></h2>
+    <div class="gstat">
+      <div style="background:var(--blue);color:#fff"><b id="gA">0</b>ATTACH</div>
+      <div style="background:var(--yellow)"><b id="gH">0</b>INVISIBLE HOME</div>
+      <div style="background:var(--pink)"><b id="gT">0</b>TOASTER</div>
+      <div style="background:var(--green)"><b id="gD">0</b>TAMAMLADI</div>
+    </div>
+    <div class="ctr">
+      <span class="note" style="align-self:center">Projeksiyon:</span>
+      <button class="ghost" data-view="auto">OTOMATİK</button>
+      <button class="ghost" data-view="status">OYUN DURUMU</button>
+      <button class="ghost" data-view="ranking">LIVE RANKING</button>
+    </div>
+    <div class="ctr"><button class="p" id="bFinal">FINALIZE RESULTS</button><button class="ghost" id="bReopen">Finali geri al</button></div>
+    <table><thead><tr><th>#</th><th>AD</th><th>ATTACH</th><th>INV. HOME</th><th>TOASTER</th><th>TOPLAM</th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:18px">
+  <section class="card">
+    <h2>KATILIMCI DURUMU</h2>
+    <div class="kpis"><div class="kpi"><b id="kTotal">0</b><span>toplam katılımcı</span></div><div class="kpi"><b id="kOn" style="color:var(--green)">0</b><span>şu an bağlı</span></div><div class="kpi"><b id="kOff">0</b><span>bağlantısı kopuk</span></div></div>
+    <div class="plist" id="plist"></div>
+  </section>
+  <section class="card">
+    <h2>EKRANLAR</h2>
+    <div class="qrmini"><img src="/qr.svg" alt="QR"><div class="links"><div>Katılım: <a id="joinA" target="_blank"></a></div><div>Projeksiyon: <a href="/screen" target="_blank">/screen</a> <span class="note">(ikinci ekranda tam ekran: F)</span></div></div></div>
+  </section>
+  <section class="card danger">
+    <h2>OTURUM <small>Geri alınamaz</small></h2>
+    <div class="ctr"><button id="bLobby">Katılım ekranına dön</button><button id="bResetScores">Puanları sıfırla</button><button id="bResetAll">Yeni oturum (herkesi sil)</button></div>
+  </section>
+</div>
+</main>
+
+<div id="confirm" style="position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9"><div style="background:#fff;color:#111;border-radius:20px;padding:24px;max-width:380px;display:grid;gap:14px"><b id="cMsg"></b><div class="ctr"><button id="cYes" style="background:var(--red);color:#fff">Evet</button><button id="cNo" style="background:#ddd;color:#111">Vazgeç</button></div></div></div>
+
+<script src="/common.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+let S = null, token = null, authed = false; const seen = new Set();
+try { token = sessionStorage.getItem('un_host'); } catch (e) {}
+fetch('/join-url').then(r => r.text()).then(t => { $('joinA').href = t; $('joinA').textContent = t.replace(/^https?:\/\//, ''); });
+const conn = UN.connect('host', m => {
+  if (m.t === 'token') { token = m.token; try { sessionStorage.setItem('un_host', token); } catch (e) {} }
+  else if (m.t === 'auth') { authed = m.ok; $('gate').style.display = m.ok ? 'none' : 'grid'; if (!m.ok && $('pw').value) $('gerr').textContent = 'Şifre yanlış.'; }
+  else if (m.t === 'host') { S = m; render(); }
+}, ok => { $('conn').textContent = ok ? 'CANLI' : 'BAĞLANTI YOK'; $('conn').classList.toggle('off', !ok); });
+conn.onopen = () => { if (token) conn.send({ t: 'auth', token }); };
+$('gf').onsubmit = e => { e.preventDefault(); $('gerr').textContent = ''; conn.send({ t: 'auth', password: $('pw').value }); };
+const cmd = (t, x) => conn.send(Object.assign({ t }, x || {}));
+function ask(msg, fn) { $('cMsg').textContent = msg; $('confirm').style.display = 'grid'; $('cYes').onclick = () => { $('confirm').style.display = 'none'; fn(); }; $('cNo').onclick = () => $('confirm').style.display = 'none'; }
+$('bStart').onclick = () => cmd('start');
+$('bNext').onclick = () => cmd('next');
+$('bPrev').onclick = () => cmd('prev');
+$('bEnd').onclick = () => cmd('end');
+$('bGames').onclick = () => cmd('startGames');
+$('bFinal').onclick = () => { const c = S && S.counts; if (c && c.done < S.playerCount) ask(`${S.playerCount - c.done} kişi henüz bitirmedi. Yine de sonuçları açıkla?`, () => cmd('finalize')); else cmd('finalize'); };
+$('bReopen').onclick = () => cmd('reopen');
+$('bLobby').onclick = () => cmd('lobby');
+$('bResetScores').onclick = () => ask('Bütün puanlar silinsin mi?', () => cmd('resetScores'));
+$('bResetAll').onclick = () => ask('Bütün katılımcılar ve puanlar silinecek. Emin misin?', () => cmd('resetAll'));
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => cmd('screenView', { view: b.dataset.view }));
+$('plist').onclick = e => { const b = e.target.closest('[data-kick]'); if (b) ask(`${b.dataset.name} çıkarılsın mı?`, () => cmd('kick', { id: b.dataset.kick })); };
+document.addEventListener('keydown', e => {
+  if (!authed || e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); if (S && S.phase === 'lobby') cmd('start'); else cmd('next'); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); cmd('prev'); }
+});
+const PH = { lobby: 'KATILIM / QR', slides: 'SUNUM', ended: 'SUNUM BİTTİ', games: 'PRODUCT TESTS', final: 'FİNAL' };
+function setPrev(img, ph, idx, label) {
+  if (idx != null) { img.style.display = 'block'; ph.style.display = 'none'; const s = UN.slideSrc(idx); if (img.getAttribute('src') !== s) img.src = s; }
+  else { img.style.display = 'none'; ph.style.display = 'grid'; ph.textContent = label; }
+}
+let pre = false;
+function render() {
+  const n = S.slideCount, ph = S.phase;
+  if (!pre) { UN.preload(n); pre = true; }
+  $('phase').textContent = PH[ph] || ph;
+  const shown = ph === 'slides' ? S.slide + 1 : ph === 'lobby' ? 0 : n;
+  $('num').textContent = `${UN.pad(shown)} / ${UN.pad(n)}`;
+  $('prog').style.width = (shown / n * 100) + '%';
+  $('progTxt').textContent = ph === 'slides' ? `Slayt ${shown} / ${n} · katılımcılar aynı sayfada` : PH[ph];
+  if (ph === 'lobby') { setPrev($('cur'), $('curPh'), null, 'KATILIM EKRANI · QR'); setPrev($('nxt'), $('nxtPh'), 0); }
+  else if (ph === 'slides') { setPrev($('cur'), $('curPh'), S.slide); S.slide < n - 1 ? setPrev($('nxt'), $('nxtPh'), S.slide + 1) : setPrev($('nxt'), $('nxtPh'), null, 'SON SLAYT → START PRODUCT TESTS'); }
+  else { setPrev($('cur'), $('curPh'), null, PH[ph]); setPrev($('nxt'), $('nxtPh'), null, ph === 'games' ? 'FINALIZE RESULTS' : ph === 'ended' ? 'START PRODUCT TESTS' : '—'); }
+  $('bStart').disabled = ph !== 'lobby';
+  $('bPrev').disabled = !(ph === 'slides' && S.slide > 0) && ph !== 'ended';
+  $('bNext').disabled = !(ph === 'slides' && S.slide < n - 1);
+  $('bEnd').disabled = ph !== 'slides';
+  $('bGames').disabled = !(ph === 'ended' || (ph === 'slides' && S.slide === n - 1));
+  $('bGames').style.outline = !$('bGames').disabled ? '4px solid #fff' : '';
+  $('bFinal').disabled = ph !== 'games';
+  $('bReopen').style.display = ph === 'final' ? '' : 'none';
+  document.querySelectorAll('[data-view]').forEach(b => { const on = b.dataset.view === S.screenView; b.style.background = on ? '#fff' : ''; b.style.color = on ? '#111' : ''; });
+  const c = S.counts;
+  $('gA').textContent = c.attach; $('gH').textContent = c.home; $('gT').textContent = c.toaster; $('gD').textContent = c.done;
+  $('gsub').textContent = ph === 'games' ? `${c.done} / ${S.playerCount} tamamladı` : ph === 'final' ? 'Sonuçlar açıklandı' : 'Testler kapalı';
+  $('kTotal').textContent = S.playerCount; $('kOn').textContent = S.onlineCount; $('kOff').textContent = S.playerCount - S.onlineCount;
+  $('plist').innerHTML = S.players.slice().reverse().map(p => {
+    const st = (ph === 'games' || ph === 'final') ? (p.stage || 'attach') : 'lobby';
+    const nw = !seen.has(p.id); seen.add(p.id);
+    return `<div class="pr ${nw ? 'new' : ''}"><i class="dot ${p.online ? 'on' : ''}" title="${p.online ? 'bağlı' : 'koptu'}"></i><span>${UN.esc(p.name)}</span><span class="st ${st}">${UN.GAME_NAMES[st] || st}${p.total ? ' · ' + p.total : ''}</span><button class="x" data-kick="${UN.esc(p.id)}" data-name="${UN.esc(p.name)}" aria-label="Çıkar">×</button></div>`;
+  }).join('') || '<div class="note">QR okutan katılımcılar burada anında belirir.</div>';
+  const f = v => v == null ? '–' : v;
+  $('rows').innerHTML = S.ranking.map(r => `<tr><td>${r.rank}</td><td>${UN.esc(r.name)}</td><td>${f(r.scores.attach)}</td><td>${f(r.scores.home)}</td><td>${f(r.scores.toaster)}</td><td class="t">${r.total}</td></tr>`).join('');
+}
+}
+</script>
+</body></html>

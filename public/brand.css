@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800;900&display=swap');
+:root{--green:#21c25e;--black:#111;--off:#f2f1ec;--pink:#f9a3cf;--yellow:#fcc21b;--blue:#2c6bf2;--orange:#ff5a1f;--red:#ef3b2c;
+  --display:'Archivo Black','Arial Black',Impact,system-ui,sans-serif;--body:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:16px/1.4 var(--body);color:var(--black);background:var(--off);-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.disp{font-family:var(--display);font-weight:400;line-height:1.02;letter-spacing:-.01em;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:12px 22px;font-weight:800;background:var(--black);color:#fff;min-height:44px;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pill{display:inline-block;border:2px solid currentColor;border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px}
+.logo{font-family:var(--display);letter-spacing:-.02em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

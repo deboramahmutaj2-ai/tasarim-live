@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#21c25e">
+<title>Katıl</title>
+<link rel="stylesheet" href="/brand.css">
+<style>
+html,body{height:100%;overscroll-behavior:none}
+body{background:var(--green);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));overflow:hidden}
+.scr.on{display:flex}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:14px;gap:8px}
+.top .logo{font-size:20px}
+.dotc{width:10px;height:10px;border-radius:50%;background:#111;display:inline-block;margin-right:6px}
+.dotc.off{background:var(--red);animation:bl 1s infinite}@keyframes bl{50%{opacity:.2}}
+h1{font-size:44px}
+.big{font-size:clamp(34px,11vw,52px)}
+.lead{font:800 18px/1.3 var(--body);margin:14px 0 0}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:6px 6px 0 #111}
+input.name{width:100%;font:800 20px var(--body);padding:16px;border:3px solid #111;border-radius:16px;margin:14px 0 12px;background:var(--off)}
+.go{width:100%;font-size:18px;padding:16px;background:#111;color:#fff}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.steps span{font:800 12px var(--body);background:#111;color:#fff;border-radius:999px;padding:4px 10px}
+.err{color:var(--red);font-weight:800;min-height:1.3em;margin-top:6px}
+.blobs{position:absolute;inset:auto 0 0 0;height:40%;pointer-events:none;overflow:hidden}
+.pulse{width:18px;height:18px;border-radius:50%;background:#111;animation:pu 1.2s infinite}@keyframes pu{50%{transform:scale(.5);opacity:.4}}
+/* slide view */
+#sSlide{background:#111;color:#fff;padding-left:0;padding-right:0}
+#sSlide .top{padding:0 16px}
+#sSlide .sw{flex:1;display:grid;place-items:center;min-height:0}
+#sSlide img{width:100%;height:100%;object-fit:contain;display:block}
+#sSlide .pg{font:400 22px var(--display);color:var(--green)}
+.hint{font:700 12px var(--body);opacity:.6;text-align:center;padding:0 16px}
+@media (orientation:landscape){#sSlide .top,#sSlide .hint{display:none}#sSlide{padding:0}}
+/* games shell */
+.gs{background:var(--off)}
+.hud{display:flex;align-items:center;gap:10px}
+.hud .t{font:400 30px/1 var(--display);min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
+.hud .t.low{color:var(--red)}
+.hud .nm{font:400 18px var(--display);flex:1}
+.tbar{height:6px;background:#0001;border-radius:9px;overflow:hidden;margin:8px 0 10px}.tbar i{display:block;height:100%;background:#111;width:100%}
+.intro{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.intro .no{font:900 14px var(--body)}
+.intro ul{margin:0;padding-left:20px;font:700 17px/1.45 var(--body)}
+.res{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+.res .sc{font:400 96px/1 var(--display)}
+.res .sc small{font-size:30px}
+/* ATTACH */
+#gAttach .phoneWrap{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+#phoneBtn{background:none;padding:0;border-radius:24px;width:110px;height:170px;position:relative;touch-action:manipulation}
+#phoneBtn svg{width:100%;height:100%;display:block;overflow:visible}
+#phoneBtn.shake{animation:sh .25s infinite}
+#phoneBtn.cry{animation:sh .12s infinite}
+@keyframes sh{25%{transform:rotate(-4deg) translateX(-2px)}75%{transform:rotate(4deg) translateX(2px)}}
+#phoneBtn .cd{position:absolute;inset:-6px;border-radius:28px;border:4px solid #111;opacity:0}
+#phoneBtn.cool .cd{opacity:.25}
+.pat{display:flex;flex-direction:column;gap:6px}
+.pat b{font:900 13px var(--body)}
+.pbar{height:18px;background:#fff;border:3px solid #111;border-radius:10px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--green);transition:width .1s linear}
+.pat .msg{font:900 15px var(--body);min-height:1.2em}
+.task{flex:1;margin-top:12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.task h3{font:900 15px var(--body);display:flex;justify-content:space-between}
+.mcols{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.mcols div{display:grid;gap:10px}
+.tbtn{background:#fff;color:#111;border:3px solid #111;border-radius:16px;min-height:58px;padding:8px 10px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+.tbtn svg{width:34px;height:34px}
+.tbtn.sel{background:var(--yellow)}
+.tbtn.ok{background:var(--green);border-color:var(--green);color:#111;opacity:.55}
+.tbtn.bad{animation:sh .2s 2;background:#ffd0c8}
+.ord{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ord .tbtn{flex-direction:column;min-height:110px;position:relative}
+.ord .tbtn svg{width:40px;height:64px}
+.ord .n{position:absolute;top:-10px;right:-8px;background:#111;color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:14px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mem .tbtn{min-height:86px;background:var(--blue);border-color:#111}
+.mem .tbtn svg{width:40px;height:40px;visibility:hidden}
+.mem .tbtn.up{background:#fff}.mem .tbtn.up svg,.mem .tbtn.ok svg{visibility:visible}
+.mem .tbtn.ok{background:var(--green)}
+/* HOME */
+#gHome .roomBox{position:relative;width:100%;max-width:min(100%,56vh);margin:0 auto;aspect-ratio:1}
+#room{width:100%;height:100%;display:block;touch-action:none;border-radius:16px;box-shadow:5px 5px 0 #111}
+.tray{display:flex;justify-content:center;gap:24px;margin:12px 0 8px;min-height:84px;align-items:center}
+.tok{width:70px;height:70px;touch-action:none;background:none;padding:0;border-radius:50%;position:relative}
+.tok svg{width:100%;height:100%;display:block}
+.tok.sel{outline:4px solid var(--blue);outline-offset:3px}
+.tok.placed{opacity:.25}
+.drag-ghost{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-50%) scale(1.12);filter:drop-shadow(4px 6px 0 #0004)}
+.sub{width:100%;font-size:18px;padding:15px;background:#111;color:#fff;margin-top:auto}
+.verdict{font:900 15px var(--body);text-align:center;min-height:1.3em}
+/* TOASTER */
+#tWrap{position:relative;width:100%;max-width:min(100%,58vh);margin:0 auto;aspect-ratio:36/34}
+#tWrap svg{position:absolute;inset:0;width:100%;height:100%}
+.zone{position:absolute;border:3px dashed #111;border-radius:12px;background:#fffffff0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;font:900 11px/1.1 var(--body);text-align:center;padding:4px;transform:translate(-50%,-50%);width:31.5%;height:21%;transition:transform .15s}
+.zone .slot{flex:1;border-radius:8px;background:#0000000d;display:flex;align-items:center;justify-content:center;min-height:0}
+.zone.hot{transform:translate(-50%,-50%) scale(1.08);background:var(--yellow)}
+
+.zone.good{border:4px solid var(--green);background:#d7f7e2}.zone.wrong{border:4px solid var(--red);background:#ffe0da}
+.zone .fix{color:var(--red);font-size:10px}
+.mats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.mat{background:#fff;border:3px solid #111;border-radius:14px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;font:900 10.5px/1.1 var(--body);touch-action:none;gap:2px;text-align:center;color:#111;min-height:0}
+.mat svg{width:38px;height:30px}
+.mat.sel{background:var(--yellow)}
+.mat.used{visibility:hidden}
+.zone .mat{border-width:2px;padding:2px 5px;flex-direction:row;font-size:10.5px;gap:3px;border-radius:10px}
+.zone .mat svg{width:24px;height:18px}
+.schema{font:700 13px/1.5 var(--body);background:#fff;border-radius:14px;padding:10px 12px;border:3px solid #111;margin-top:10px}
+.assembled .part{transition:transform 1s cubic-bezier(.5,0,.2,1)}
+.toast{transition:transform .8s cubic-bezier(.2,1.6,.4,1),fill 1.2s}
+#mute{position:fixed;z-index:60;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:none;font-size:11px;padding:6px 12px;min-height:32px;background:#111;color:#fff;opacity:.85}
+body.snd #mute{display:block}
+#mute.off{background:#fff;color:#111;border:2px solid #111}
+/* done / final */
+.lb{background:#111;color:#fff;border-radius:18px;padding:10px 12px;overflow:auto;flex:1;min-height:0;margin-top:12px}
+.lb .r{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:7px 4px;border-top:1px solid #333;font-weight:800}
+.lb .r:first-child{border-top:0}
+.lb .r.me{background:var(--green);color:#111;border-radius:10px}
+.lb .r b{font-family:var(--display);font-weight:400}
+.mys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.mys div{border-radius:14px;padding:8px;font:900 11px var(--body)}.mys b{display:block;font:400 26px/1.1 var(--display)}
+#sFinal.win{background:var(--pink)}
+.trophy{font:400 120px/1 var(--display);color:#fff;-webkit-text-stroke:5px #111;paint-order:stroke}
+</style></head>
+<body>
+
+<button id="mute" aria-label="Muzika">MÜZİK AÇIK</button>
+<!-- KATILIM -->
+<section class="scr" id="sJoin">
+  <div class="top"><span class="logo"></span><span><i class="dotc" id="dot1"></i>2026</span></div>
+  <div style="margin-top:auto"></div>
+  <h1 class="big">WE DESIGN QUESTIONS, NOT ANSWERS.</h1>
+  <form class="card" id="joinForm" style="margin-top:22px">
+    <b style="font-size:20px">Adını gir.</b>
+    <input class="name" id="nameIn" maxlength="24" autocomplete="nickname" placeholder="Adın" enterkeyhint="go">
+    <button class="go" type="submit" id="joinBtn">KATIL →</button>
+    <div class="err" id="joinErr"></div>
+  </form>
+  <div class="steps"><span>1 · Adını gir</span><span>2 · Katıl</span><span>3 · Sunumu takip et</span></div>
+</section>
+
+<!-- BEKLEME -->
+<section class="scr" id="sWait">
+  <div class="top"><span class="logo"></span><span><i class="dotc" id="dot2"></i><span id="wCount"></span></span></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px">
+    <div class="pulse"></div>
+    <h1 class="big">Hoş geldin,<br><span id="wName"></span>.</h1>
+    <p class="lead">Sunum birazdan başlıyor. Ekranı açık tut.</p>
+  </div>
+</section>
+
+<!-- SLAYT -->
+<section class="scr" id="sSlide">
+  <div class="top"><span class="logo" style="color:#fff"></span><span class="pg" id="pg">01 / 14</span></div>
+  <div class="sw"><img id="sImg" alt="Sunum sayfası"></div>
+  <div class="hint">Sayfalar sunucuyla birlikte değişir · Büyütmek için telefonu yan çevir</div>
+</section>
+
+<!-- SUNUM BİTTİ -->
+<section class="scr" id="sEnded" style="background:#111;color:var(--off)">
+  <div class="top"><span class="logo"></span><span><i class="dotc" id="dot3" style="background:var(--green)"></i></span></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
+    <h1 class="big" style="color:var(--green)">PRODUCT TEST LABORATORY</h1>
+    <p class="lead">3 ürün. 3 test. Birazdan başlıyor.</p>
+  </div>
+</section>
+
+<!-- OYUN GİRİŞİ / SONUÇ -->
+<section class="scr gs" id="sIntro">
+  <div class="top"><span class="logo"></span><span id="iStep">TEST 1 / 3</span></div>
+  <div class="intro" id="introBody"></div>
+</section>
+<section class="scr gs" id="sRes">
+  <div class="top"><span class="logo"></span><span id="rStep"></span></div>
+  <div class="res" id="resBody"></div>
+</section>
+
+<!-- ATTACH -->
+<section class="scr gs" id="gAttach">
+  <div class="hud"><span class="nm">ATTACH™</span><span class="t" id="aT">35</span></div>
+  <div class="tbar"><i id="aTb"></i></div>
+  <div class="phoneWrap">
+    <button id="phoneBtn" aria-label="Telefonu sakinleştir"><span class="cd"></span><svg viewBox="0 0 110 170" id="phoneSvg"></svg></button>
+    <div class="pat"><b>TELEFONUN SABRI</b><div class="pbar"><i id="pBar"></i></div><div class="msg" id="pMsg">Ona dokun.</div></div>
+  </div>
+  <div class="task" id="task"></div>
+</section>
+
+<!-- INVISIBLE HOME -->
+<section class="scr gs" id="gHome">
+  <div class="hud"><span class="nm">INVISIBLE HOME™</span><span class="t" id="hT">30</span></div>
+  <div class="tbar"><i id="hTb"></i></div>
+  <div class="roomBox"><svg id="room" viewBox="0 0 100 100"></svg></div>
+  <div class="verdict" id="hMsg">Bebeği ve kediyi odaya sürükle.</div>
+  <div class="tray" id="tray"></div>
+  <button class="sub" id="hSub" disabled>GÖNDER</button>
+</section>
+
+<!-- TOASTER -->
+<section class="scr gs" id="gToaster">
+  <div class="hud"><span class="nm">TOASTER™</span><span class="t" id="tT">50</span></div>
+  <div class="tbar"><i id="tTb"></i></div>
+  <div id="tWrap"><svg viewBox="0 0 360 310" id="tSvg"></svg></div>
+  <div class="mats" id="mats"></div>
+  <div class="verdict" id="tMsg" style="margin-top:8px">Malzemeleri doğru parçalara sürükle.</div>
+  <div id="tAfter"></div>
+  <button class="sub" id="tSub" disabled>GÖNDER</button>
+</section>
+
+<!-- TAMAMLANDI / SIRALAMA -->
+<section class="scr" id="sDone" style="background:var(--yellow)">
+  <div class="top"><span class="logo"></span><span><i class="dotc" id="dot4"></i>LIVE RANKING</span></div>
+  <h1 style="font-size:36px;margin-top:14px">Testler bitti.</h1>
+  <div style="display:flex;align-items:end;gap:12px;margin-top:6px"><div class="disp" style="font-size:64px;line-height:1" id="dTot">0</div><div style="font-weight:900;padding-bottom:8px">/ 300 · <span id="dRank"></span></div></div>
+  <div class="mys" id="dMy"></div>
+  <div class="lb" id="dLb"></div>
+</section>
+
+<!-- FİNAL -->
+<section class="scr" id="sFinal">
+  <div class="top"><span class="logo"></span><span>İŞE ALIM SONUCU</span></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px" id="fBody"></div>
+</section>
+
+<script src="/common.js"></script>
+<script src="/music.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const GAMES = ['attach', 'home', 'toaster'];
+const DEVG = (location.search.match(/[?&]dev=(attach|home|toaster)/) || [])[1];
+const DUR = { attach: 35, home: 30, toaster: 50 };
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => (b % 36).toString(36)).join('');
+let myId = LS.get('un_id'), myKey = LS.get('un_key');
+if (!myId) { myId = rid(16); myKey = rid(24); LS.set('un_id', myId); LS.set('un_key', myKey); }
+let S = null, me = null, online = false, local = null; // local: {game, phase:'intro'|'play'|'result'}
+let pending = {}; try { pending = JSON.parse(LS.get('un_pending') || '{}'); } catch (e) {}
+
+function show(id) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
+  document.body.classList.toggle('snd', ['gAttach', 'gHome', 'gToaster', 'sFinal'].includes(id));
+  if (!['gAttach', 'gHome', 'gToaster', 'sFinal'].includes(id)) UNMusic.stop();
+}
+$('mute').onclick = () => { const m = UNMusic.toggle(); $('mute').textContent = m ? 'MÜZİK KAPALI' : 'MÜZİK AÇIK'; $('mute').classList.toggle('off', m); };
+if (UNMusic.muted) { $('mute').textContent = 'MÜZİK KAPALI'; $('mute').classList.add('off'); }
+const conn = UN.connect('player', onMsg, ok => { online = ok; document.querySelectorAll('.dotc').forEach(d => d.classList.toggle('off', !ok)); });
+conn.onopen = () => conn.send({ t: 'hello', id: myId, key: myKey, sessionId: LS.get('un_sess') });
+
+function onMsg(m) {
+  if (m.t === 'state') { S = m; if (me) LS.set('un_sess', S.sessionId); route(); }
+  else if (m.t === 'me') {
+    me = m.player;
+    if (me && S) LS.set('un_sess', S.sessionId);
+    if (me) flushPending();
+    route();
+  }
+  else if (m.t === 'error') { $('joinErr').textContent = m.msg; }
+}
+function flushPending() {
+  for (const g of Object.keys(pending)) {
+    if (me.scores[g] != null) delete pending[g];
+    else conn.send({ t: 'score', game: g, score: pending[g] });
+  }
+  LS.set('un_pending', JSON.stringify(pending));
+}
+$('joinForm').onsubmit = e => {
+  e.preventDefault();
+  const n = $('nameIn').value.trim();
+  if (!n) { $('joinErr').textContent = 'Önce adını yaz.'; return; }
+  if (!conn.send({ t: 'join', id: myId, key: myKey, name: n })) $('joinErr').textContent = 'Bağlantı bekleniyor… tekrar dene.';
+};
+$('nameIn').value = LS.get('un_name') || '';
+$('nameIn').oninput = () => LS.set('un_name', $('nameIn').value);
+
+const scoreOf = g => me && me.scores[g] != null ? me.scores[g] : (pending[g] != null ? pending[g] : null);
+const nextGame = () => GAMES.find(g => scoreOf(g) == null);
+let pre = false;
+function route() {
+  if (!S || DEVG) return;
+  if (!pre && S.slideCount) { UN.preload(S.slideCount); pre = true; }
+  if (!me) { if (local) stopGame(); show('sJoin'); return; }
+  if (S.phase === 'lobby') { $('wName').textContent = me.name; $('wCount').textContent = S.playerCount + ' kişi'; show('sWait'); return; }
+  if (S.phase === 'slides') {
+    const src = UN.slideSrc(S.slide); if ($('sImg').getAttribute('src') !== src) $('sImg').src = src;
+    $('pg').textContent = `${UN.pad(S.slide + 1)} / ${UN.pad(S.slideCount)}`; show('sSlide'); return;
+  }
+  if (S.phase === 'ended') { show('sEnded'); return; }
+  if (S.phase === 'final') { if (local) stopGame(); renderFinal(); return; }
+  if (S.phase === 'games') {
+    if (local && (local.phase === 'play' || local.phase === 'result')) { if (local.phase === 'result') renderDoneIfAny(); return; }
+    const g = nextGame();
+    if (!g) { renderDone(); return; }
+    if (!local || local.game !== g) openIntro(g);
+  }
+}
+function renderDoneIfAny() {}
+
+// ---------- intro / sonuç ----------
+const INTRO = {
+  attach: { no: 'TEST 01 · 35 SANİYE', name: 'ATTACH™', c: 'var(--blue)', ink: '#fff', items: ['Telefon ilgi bekliyor. Sabrı hızla düşer.', 'Ona dokun: sakinleşir (0.8 sn’de bir).', 'Bu arada 3 görevi bitir.'] },
+  home: { no: 'TEST 02 · 30 SANİYE', name: 'INVISIBLE HOME™', c: 'var(--yellow)', ink: '#111', items: ['Bebeği ve kediyi odaya sürükle.', 'Cihazların alanları görünmez.', 'İkisine ayrı güvenli yer bul. GÖNDER.'] },
+  toaster: { no: 'TEST 03 · 50 SANİYE', name: 'TOASTER™', c: 'var(--pink)', ink: '#111', items: ['5 malzemeyi doğru parçaya sürükle.', 'Geri bildirim yok, ta ki GÖNDER’e basana dek.'] }
+};
+function openIntro(g) {
+  local = { game: g, phase: 'intro' };
+  const d = INTRO[g], i = GAMES.indexOf(g);
+  $('iStep').textContent = `TEST ${i + 1} / 3`;
+  $('sIntro').style.background = d.c; $('sIntro').style.color = d.ink;
+  $('introBody').innerHTML = `<div class="no">${d.no}</div><h1 class="big">${d.name}</h1><ul>${d.items.map(x => `<li>${x}</li>`).join('')}</ul><button class="go" id="goBtn" style="margin-top:10px;background:#111;color:#fff">TESTİ BAŞLAT →</button>`;
+  $('goBtn').onclick = () => { unlockAudio(); conn.send({ t: 'stage', game: g }); startGame(g); };
+  show('sIntro');
+}
+var finishGame = function (g, score) {
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  UNMusic.stop();
+  pending[g] = score; LS.set('un_pending', JSON.stringify(pending));
+  conn.send({ t: 'score', game: g, score });
+  local = { game: g, phase: 'result' };
+  return score;
+}
+function showResult(g, score, line) {
+  const i = GAMES.indexOf(g), last = i === 2;
+  $('rStep').textContent = `TEST ${i + 1} / 3`;
+  $('sRes').style.background = INTRO[g].c; $('sRes').style.color = INTRO[g].ink;
+  $('resBody').innerHTML = `<div class="no" style="font-weight:900">${INTRO[g].name} SONUCU</div><div class="sc">${score}<small>/100</small></div><p class="lead" style="margin:0">${line}</p><button class="go" id="nextBtn" style="background:#111;color:#fff">${last ? 'SIRALAMAYI GÖR →' : 'SONRAKİ TEST →'}</button>`;
+  $('nextBtn').onclick = () => { local = null; route(); };
+  show('sRes');
+}
+function renderDone() {
+  local = null;
+  const mine = S.ranking.find(r => r.id === myId);
+  const tot = GAMES.reduce((a, g) => a + (scoreOf(g) || 0), 0);
+  $('dTot').textContent = tot;
+  $('dRank').textContent = mine ? `${mine.rank}. sıra / ${S.ranking.length}` : '';
+  $('dMy').innerHTML = [['attach', 'ATTACH', 'var(--blue)', '#fff'], ['home', 'INV. HOME', '#fff', '#111'], ['toaster', 'TOASTER', 'var(--pink)', '#111']].map(([g, n, b, c]) => `<div style="background:${b};color:${c}">${n}<b>${scoreOf(g) ?? '–'}</b></div>`).join('');
+  $('dLb').innerHTML = S.ranking.map(r => `<div class="r ${r.id === myId ? 'me' : ''}"><b>${r.rank}</b><span>${UN.esc(r.name)}</span><b>${r.total}</b></div>`).join('');
+  show('sDone');
+}
+function renderFinal() {
+  const top = S.finalTop || [], i = top.findIndex(t => t.id === myId);
+  const mine = S.ranking.find(r => r.id === myId);
+  const titles = ['BAŞ SORGULAMA UZMANI', 'KIDEMLİ SORU TASARIMCISI', 'STAJYER ŞÜPHECİ'];
+  $('sFinal').className = 'scr on ' + (i >= 0 ? 'win' : '');
+  $('sFinal').style.background = i >= 0 ? 'var(--pink)' : 'var(--off)';
+  $('fBody').innerHTML = i >= 0
+    ? `<div class="trophy">${i + 1}.</div><h1 class="big">TEBRİKLER!<br>İŞE ALINDIN!</h1><span class="pill" style="align-self:flex-start;background:#111;color:#fff;border-color:#111">${titles[i]}</span><p class="lead">${mine ? mine.total : ''} / 300 puan.</p>`
+    : `<h1 class="big">Başvurun bir soruya dönüştü.</h1><p class="lead">${mine ? `${mine.rank}. sıradasın · ${mine.total} / 300 puan.` : 'Sonuçlar açıklandı.'}</p><p class="lead">İşe alınanlar: ${top.map(t => UN.esc(t.name)).join(', ') || '—'}</p>`;
+  show('sFinal');
+  if (i >= 0) UNMusic.play('final');
+}
+
+// ---------- ses ----------
+let AC = null;
+function unlockAudio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} }
+function blip(f, d, type, vol) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.value = vol || .08; g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); }
+let cryNode = null;
+function cry(on) {
+  if (!AC) return;
+  if (on && !cryNode) {
+    const o = AC.createOscillator(), lfo = AC.createOscillator(), lg = AC.createGain(), g = AC.createGain(), f = AC.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.value = 620; lfo.frequency.value = 2.2; lg.gain.value = 180; f.type = 'lowpass'; f.frequency.value = 1600; g.gain.value = .06;
+    lfo.connect(lg).connect(o.frequency); o.connect(f).connect(g).connect(AC.destination); o.start(); lfo.start();
+    cryNode = { o, lfo, g };
+  } else if (!on && cryNode) { try { cryNode.g.gain.setTargetAtTime(0, AC.currentTime, .05); const c = cryNode; setTimeout(() => { c.o.stop(); c.lfo.stop(); }, 300); } catch (e) {} cryNode = null; }
+}
+
+// ---------- ortak oyun zamanlayıcı ----------
+let G = null; // aktif oyun
+function startGame(g) {
+  local = { game: g, phase: 'play' };
+  UNMusic.unlock(); UNMusic.play(g);
+  if (g === 'attach') Attach.start(); else if (g === 'home') Home.start(); else Toaster.start();
+}
+function stopGame() { if (G && G.stop) G.stop(); G = null; cry(false); local = null; UNMusic.stop(); }
+function timer(sec, tEl, bEl, onTick, onEnd) {
+  const t0 = performance.now(); let raf, done = false;
+  function f(now) {
+    const el = (now - t0) / 1000, left = Math.max(0, sec - el);
+    tEl.textContent = Math.ceil(left); tEl.classList.toggle('low', left < 6); UNMusic.hurry(left < 8);
+    bEl.style.width = (left / sec * 100) + '%';
+    onTick && onTick(el, left);
+    if (left <= 0) { done = true; onEnd(); return; }
+    if (!done) raf = requestAnimationFrame(f);
+  }
+  raf = requestAnimationFrame(f);
+  return { stop() { done = true; cancelAnimationFrame(raf); }, elapsed: () => (performance.now() - t0) / 1000 };
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// ikonlar
+const IC = {
+  bell: '<svg viewBox="0 0 40 40"><path d="M20 5c-6 0-10 5-10 11v7l-4 5h28l-4-5v-7c0-6-4-11-10-11z" fill="#fcc21b" stroke="#111" stroke-width="2.5"/><circle cx="20" cy="32" r="4" fill="#111"/></svg>',
+  battery: '<svg viewBox="0 0 40 40"><rect x="5" y="11" width="27" height="18" rx="4" fill="#fff" stroke="#111" stroke-width="2.5"/><rect x="32" y="16" width="4" height="8" rx="1" fill="#111"/><rect x="8" y="14" width="6" height="12" rx="1.5" fill="#ef3b2c"/></svg>',
+  wifi: '<svg viewBox="0 0 40 40" fill="none" stroke="#2c6bf2" stroke-width="4" stroke-linecap="round"><path d="M6 16a20 20 0 0 1 28 0"/><path d="M11 22a13 13 0 0 1 18 0"/><path d="M16 28a6 6 0 0 1 8 0"/><circle cx="20" cy="33" r="2" fill="#2c6bf2"/></svg>',
+  heart: '<svg viewBox="0 0 40 40"><path d="M20 34S5 25 5 14a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 11-15 20-15 20z" fill="#f9a3cf" stroke="#111" stroke-width="2.5"/></svg>',
+  chat: '<svg viewBox="0 0 40 40"><path d="M6 8h28v19H16l-8 7v-7H6z" fill="#21c25e" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><circle cx="14" cy="17.5" r="2" fill="#111"/><circle cx="20" cy="17.5" r="2" fill="#111"/><circle cx="26" cy="17.5" r="2" fill="#111"/></svg>',
+  star: '<svg viewBox="0 0 40 40"><path d="M20 4l5 10 11 2-8 8 2 12-10-6-10 6 2-12-8-8 11-2z" fill="#ff5a1f" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/></svg>'
+};
+const bat = p => `<svg viewBox="0 0 40 64"><rect x="15" y="2" width="10" height="5" rx="1.5" fill="#111"/><rect x="5" y="6" width="30" height="55" rx="6" fill="#fff" stroke="#111" stroke-width="3"/><rect x="9" y="${10 + 47 * (1 - p / 100)}" width="22" height="${47 * p / 100}" rx="2" fill="${p < 25 ? '#ef3b2c' : p < 60 ? '#fcc21b' : '#21c25e'}"/></svg>`;
+
+// ================= ATTACH =================
+const Attach = (() => {
+  let pat, last, lastTap, sum, samples, tasks, taskIdx, tm, raf2, partial;
+  function face(p) {
+    const mood = p >= 70 ? 0 : p >= 50 ? 1 : 2;
+    const mouth = mood === 0 ? '<path d="M38 104q17 14 34 0" stroke="#111" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      : mood === 1 ? '<path d="M40 108h30" stroke="#111" stroke-width="5" stroke-linecap="round"/>'
+      : '<path d="M36 114q19-20 38 0" stroke="#111" stroke-width="5" fill="#111" stroke-linecap="round"/>';
+    const brows = mood === 0 ? '' : '<path d="M30 66l16 6M80 66l-16 6" stroke="#111" stroke-width="4" stroke-linecap="round"/>';
+    const tears = mood === 2 ? '<path d="M38 88q-4 10 0 16q4-6 0-16zM72 88q-4 10 0 16q4-6 0-16z" fill="#bfe3ff" stroke="#111" stroke-width="1.5"/>' : '';
+    return `<rect x="6" y="4" width="98" height="162" rx="22" fill="#2c6bf2" stroke="#111" stroke-width="4"/><rect x="40" y="12" width="30" height="7" rx="3.5" fill="#111"/>
+      <circle cx="38" cy="80" r="11" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="72" cy="80" r="11" fill="#fff" stroke="#111" stroke-width="3"/>
+      <circle cx="${mood ? 38 : 40}" cy="${mood === 2 ? 84 : 81}" r="5" fill="#111"/><circle cx="${mood ? 72 : 74}" cy="${mood === 2 ? 84 : 81}" r="5" fill="#111"/>${brows}${mouth}${tears}
+      ${mood === 2 ? '<text x="55" y="150" text-anchor="middle" font-family="Archivo Black,Arial Black" font-size="13" fill="#fff">BENİ SEÇ!</text>' : ''}`;
+  }
+  let lastMood = -1;
+  function draw() {
+    const mood = pat >= 70 ? 0 : pat >= 50 ? 1 : 2;
+    $('pBar').style.width = pat + '%';
+    $('pBar').style.background = mood === 0 ? 'var(--green)' : mood === 1 ? 'var(--yellow)' : 'var(--red)';
+    if (mood !== lastMood) {
+      $('phoneSvg').innerHTML = face(pat);
+      $('phoneBtn').className = mood === 1 ? 'shake' : mood === 2 ? 'cry' : '';
+      $('pMsg').textContent = ['Sakin. Şimdilik.', 'Huzursuzlanıyor…', 'AĞLIYOR! Dokun!'][mood];
+      cry(mood === 2); lastMood = mood;
+    }
+    const cool = performance.now() - lastTap < 800;
+    $('phoneBtn').classList.toggle('cool', cool);
+  }
+  // görev üreticileri — her biri {el, progress()} döndürür
+  function tMatch(done) {
+    const keys = ['bell', 'battery', 'wifi'], desc = { bell: 'Bildirim geldi', battery: 'Şarj bitiyor', wifi: 'İnternet bağlantısı' };
+    const L = shuffle(keys), R = shuffle(keys);
+    const box = document.createElement('div');
+    box.innerHTML = `<h3><span>GÖREV 1/3 · İkonu açıklamasıyla eşleştir</span></h3><div class="mcols"><div>${L.map(k => `<button class="tbtn" data-l="${k}" aria-label="${desc[k]} ikonu">${IC[k]}</button>`).join('')}</div><div>${R.map(k => `<button class="tbtn" data-r="${k}">${desc[k]}</button>`).join('')}</div></div>`;
+    let sel = null, ok = 0;
+    box.onclick = e => {
+      const b = e.target.closest('.tbtn'); if (!b || b.classList.contains('ok')) return;
+      if (b.dataset.l) { box.querySelectorAll('[data-l]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = b; return; }
+      if (!sel) { b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 400); return; }
+      if (sel.dataset.l === b.dataset.r) { sel.classList.replace('sel', 'ok'); b.classList.add('ok'); sel = null; ok++; blip(880, .12); if (ok === 3) done(); }
+      else { [sel, b].forEach(x => { x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 400); }); blip(160, .2, 'square', .05); }
+    };
+    return { el: box, progress: () => ok / 3 };
+  }
+  function tOrder(done) {
+    const vals = [10, 40, 70, 100], S2 = shuffle(vals);
+    const box = document.createElement('div');
+    box.innerHTML = `<h3><span>GÖREV 2/3 · Pilleri azdan çoğa sırala</span></h3><div class="ord">${S2.map(v => `<button class="tbtn" data-v="${v}" aria-label="%${v}">${bat(v)}<span>%${v}</span></button>`).join('')}</div>`;
+    let k = 0;
+    box.onclick = e => {
+      const b = e.target.closest('.tbtn'); if (!b || b.classList.contains('ok')) return;
+      if (+b.dataset.v === vals[k]) { k++; b.classList.add('ok'); b.insertAdjacentHTML('beforeend', `<span class="n">${k}</span>`); blip(660 + k * 110, .1); if (k === 4) done(); }
+      else { k = 0; box.querySelectorAll('.tbtn').forEach(x => { x.classList.remove('ok'); x.querySelector('.n')?.remove(); }); b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 400); blip(160, .2, 'square', .05); }
+    };
+    return { el: box, progress: () => k / 4 };
+  }
+  function tMemory(done) {
+    const cards = shuffle(['heart', 'heart', 'chat', 'chat', 'star', 'star']);
+    const box = document.createElement('div');
+    box.innerHTML = `<h3><span>GÖREV 3/3 · Hafıza: çiftleri bul</span></h3><div class="mem">${cards.map((c, i) => `<button class="tbtn" data-i="${i}" data-c="${c}" aria-label="Kart">${IC[c]}</button>`).join('')}</div>`;
+    let open = [], pairs = 0, lock = false;
+    box.onclick = e => {
+      const b = e.target.closest('.tbtn'); if (!b || lock || b.classList.contains('ok') || b.classList.contains('up')) return;
+      b.classList.add('up'); open.push(b); blip(520, .06);
+      if (open.length === 2) {
+        const [a, c] = open; open = [];
+        if (a.dataset.c === c.dataset.c) { a.classList.replace('up', 'ok'); c.classList.replace('up', 'ok'); pairs++; blip(990, .14); if (pairs === 3) done(); }
+        else { lock = true; setTimeout(() => { a.classList.remove('up'); c.classList.remove('up'); lock = false; }, 550); }
+      }
+    };
+    return { el: box, progress: () => pairs / 3 };
+  }
+  const makers = [tMatch, tOrder, tMemory];
+  let cur = null;
+  function nextTask() {
+    taskIdx++;
+    if (taskIdx >= 3) return end(true);
+    cur = makers[taskIdx](() => setTimeout(nextTask, 250));
+    $('task').innerHTML = ''; $('task').appendChild(cur.el);
+  }
+  function tap() {
+    const now = performance.now();
+    if (now - lastTap < 800) return;
+    lastTap = now; pat = Math.min(100, pat + 34); blip(1200, .08, 'triangle', .06);
+    draw();
+  }
+  function loop(now) {
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    pat = Math.max(0, pat - 14 * dt); sum += pat * dt; samples += dt;
+    draw(); raf2 = requestAnimationFrame(loop);
+  }
+  function end(allDone) {
+    if (!G || G.name !== 'attach') return;
+    tm.stop(); cancelAnimationFrame(raf2); cry(false);
+    const el = Math.min(DUR.attach, tm.elapsed());
+    const avg = samples ? sum / samples : 0;
+    const taskPts = 20 * Math.min(3, taskIdx) + (allDone || !cur ? 0 : 20 * cur.progress());
+    const speed = allDone ? Math.min(10, (DUR.attach - el) / 1.5) : 0;
+    const score = finishGame('attach', taskPts + 30 * avg / 100 + speed);
+    G = null;
+    showResult('attach', score, `${Math.min(3, taskIdx)}/3 görev · ortalama sabır %${Math.round(avg)}${allDone ? ' · erken bitirdin' : ''}`);
+  }
+  return {
+    start() {
+      pat = 100; lastTap = -1e9; sum = 0; samples = 0; taskIdx = -1; lastMood = -1; last = performance.now();
+      G = { name: 'attach', stop() { tm.stop(); cancelAnimationFrame(raf2); cry(false); } };
+      $('phoneBtn').onpointerdown = e => { e.preventDefault(); tap(); };
+      $('phoneBtn').onclick = e => e.preventDefault();
+      draw(); nextTask(); show('gAttach');
+      tm = timer(DUR.attach, $('aT'), $('aTb'), null, () => end(false));
+      raf2 = requestAnimationFrame(loop);
+    }
+  };
+})();
+
+// ---------- sürükle-bırak yardımcısı (dokunma + fare; dokun-seç-dokun-bırak da çalışır) ----------
+function draggable(el, opts) {
+  el.addEventListener('pointerdown', e => {
+    if (opts.enabled && !opts.enabled()) return;
+    e.preventDefault();
+    const sx = e.clientX, sy = e.clientY; let ghost = null, moved = false;
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    const mv = ev => {
+      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) {
+        moved = true; ghost = el.cloneNode(true); ghost.classList.add('drag-ghost'); ghost.classList.remove('sel', 'used', 'placed');
+        const r = el.getBoundingClientRect(); ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px'; document.body.appendChild(ghost);
+        opts.onStart && opts.onStart();
+      }
+      if (moved) { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; opts.onMove && opts.onMove(ev.clientX, ev.clientY); }
+    };
+    const up = ev => {
+      el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+      if (ghost) ghost.remove();
+      if (moved) opts.onDrop(ev.clientX, ev.clientY); else opts.onTap && opts.onTap();
+    };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+}
+
+// ================= INVISIBLE HOME =================
+const Home = (() => {
+  // Kurgusal oyun alanları — gerçek bir ölçüm değildir.
+  const DEV = [
+    { k: 'modem', x: 50, y: 50, r: 36, c: '#ef3b2c' }, { k: 'tv', x: 12, y: 8, r: 40, c: '#2c6bf2' },
+    { k: 'laptop', x: 90, y: 14, r: 36, c: '#ff5a1f' }, { k: 'tablet', x: 10, y: 88, r: 34, c: '#9b5cf6' }, { k: 'phone', x: 86, y: 86, r: 32, c: '#f0a' }];
+  const exposure = (x, y) => DEV.reduce((a, d) => a + Math.max(0, 1 - Math.hypot(x - d.x, y - d.y) / d.r), 0);
+  const TOK = {
+    baby: '<svg viewBox="0 0 70 70"><circle cx="35" cy="37" r="27" fill="#ffd8b8" stroke="#111" stroke-width="3"/><path d="M22 18q13-12 26 0" fill="none" stroke="#111" stroke-width="3"/><circle cx="26" cy="34" r="3.5" fill="#111"/><circle cx="44" cy="34" r="3.5" fill="#111"/><circle cx="35" cy="48" r="6" fill="#f9a3cf" stroke="#111" stroke-width="2.5"/><circle cx="35" cy="48" r="2" fill="#111"/><circle cx="20" cy="43" r="4" fill="#f9a3cf" opacity=".7"/><circle cx="50" cy="43" r="4" fill="#f9a3cf" opacity=".7"/></svg>',
+    cat: '<svg viewBox="0 0 70 70"><path d="M12 30L14 6l16 14h10l16-14 2 24" fill="#ff9a3c" stroke="#111" stroke-width="3" stroke-linejoin="round"/><ellipse cx="35" cy="40" rx="25" ry="23" fill="#ff9a3c" stroke="#111" stroke-width="3"/><ellipse cx="26" cy="37" rx="3.5" ry="5" fill="#111"/><ellipse cx="44" cy="37" rx="3.5" ry="5" fill="#111"/><path d="M32 47l3 3 3-3z" fill="#f9a3cf" stroke="#111" stroke-width="1.5"/><path d="M8 46l14-2M8 52l14-4M62 46l-14-2M62 52l-14-4" stroke="#111" stroke-width="1.6"/></svg>'
+  };
+  let pos, tm, sel, revealed;
+  function roomSvg() {
+    return `<defs>${DEV.map(d => `<radialGradient id="g_${d.k}"><stop offset="0" stop-color="${d.c}" stop-opacity=".75"/><stop offset=".55" stop-color="${d.c}" stop-opacity=".35"/><stop offset="1" stop-color="${d.c}" stop-opacity="0"/></radialGradient>`).join('')}
+      <pattern id="wood" width="10" height="4" patternUnits="userSpaceOnUse"><rect width="10" height="4" fill="#e9c58f"/><path d="M0 4h10" stroke="#d1a96b" stroke-width=".5"/><path d="M6 0v4" stroke="#d1a96b" stroke-width=".3"/></pattern></defs>
+      <rect width="100" height="100" fill="url(#wood)"/>
+      <rect x="1" y="1" width="98" height="98" fill="none" stroke="#111" stroke-width="2"/>
+      <rect x="28" y="30" width="44" height="40" rx="3" fill="#21c25e" opacity=".55"/>
+      <!-- TV ünitesi -->
+      <rect x="3" y="3" width="20" height="7" rx="1" fill="#6b4b2a" stroke="#111" stroke-width=".6"/><rect x="5" y="4" width="16" height="4" rx=".6" fill="#111"/><rect x="6" y="4.6" width="14" height="2.8" fill="#2c6bf2"/><text x="13" y="13.5" font-size="3" text-anchor="middle" font-weight="800">TV</text>
+      <!-- çalışma masası + dizüstü -->
+      <rect x="78" y="3" width="19" height="17" rx="1" fill="#c79a5b" stroke="#111" stroke-width=".6"/><rect x="83" y="8" width="11" height="8" rx=".8" fill="#ddd" stroke="#111" stroke-width=".6"/><rect x="84" y="9" width="9" height="4" fill="#ff5a1f"/><text x="87" y="23.5" font-size="3" text-anchor="middle" font-weight="800">LAPTOP</text>
+      <!-- yatak + tablet -->
+      <rect x="2" y="70" width="20" height="28" rx="2" fill="#fff" stroke="#111" stroke-width=".6"/><rect x="3.5" y="71.5" width="17" height="7" rx="2" fill="#f9a3cf" stroke="#111" stroke-width=".4"/><rect x="6" y="84" width="9" height="7" rx="1" fill="#111"/><rect x="7" y="85" width="7" height="5" fill="#9b5cf6"/><text x="12" y="68" font-size="3" text-anchor="middle" font-weight="800">TABLET</text>
+      <!-- kanepe + telefon -->
+      <rect x="74" y="80" width="24" height="17" rx="3" fill="#fcc21b" stroke="#111" stroke-width=".6"/><rect x="74" y="80" width="24" height="5" rx="2" fill="#e3a90f" stroke="#111" stroke-width=".4"/><rect x="84" y="87" width="5" height="8" rx="1" fill="#111"/><rect x="84.8" y="88" width="3.4" height="6" fill="#f0a"/><text x="86" y="78" font-size="3" text-anchor="middle" font-weight="800">TELEFON</text>
+      <!-- modem -->
+      <rect x="45" y="47" width="10" height="6" rx="1.2" fill="#fff" stroke="#111" stroke-width=".6"/><path d="M47 47v-4M53 47v-4" stroke="#111" stroke-width=".7"/><circle cx="48" cy="50" r=".9" fill="#21c25e" class="led"/><circle cx="51" cy="50" r=".9" fill="#ef3b2c"/><text x="50" y="57.5" font-size="3" text-anchor="middle" font-weight="800">WI-FI MODEM</text>
+      <g id="fields" opacity="0">${DEV.map(d => `<circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="url(#g_${d.k})"/>`).join('')}</g>
+      <g id="placed"></g><text id="rtxt" x="50" y="97" text-anchor="middle" font-size="3.2" font-weight="900"></text>`;
+  }
+  function toSvg(cx, cy) { const r = $('room').getBoundingClientRect(); return { x: (cx - r.left) / r.width * 100, y: (cy - r.top) / r.height * 100, inside: cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom }; }
+  function place(k, cx, cy) {
+    const p = toSvg(cx, cy);
+    if (!p.inside) { pos[k] = null; }
+    else pos[k] = { x: Math.max(6, Math.min(94, p.x)), y: Math.max(6, Math.min(94, p.y)) };
+    sel = null; blip(700, .06); renderPlaced();
+  }
+  function renderPlaced() {
+    const g = $('placed'); g.innerHTML = '';
+    for (const k of ['baby', 'cat']) {
+      const p = pos[k]; if (!p) continue;
+      const res = revealed ? revealed[k] : null;
+      g.insertAdjacentHTML('beforeend', `<g transform="translate(${p.x - 7} ${p.y - 7})" data-k="${k}" style="cursor:grab">${res ? `<circle cx="7" cy="7" r="8.6" fill="none" stroke="${res.safe ? '#21c25e' : '#ef3b2c'}" stroke-width="1.6"/>` : ''}<svg width="14" height="14" viewBox="0 0 70 70">${TOK[k].replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>${res ? `<rect x="-3" y="15" width="20" height="5" rx="2.5" fill="${res.safe ? '#21c25e' : '#ef3b2c'}"/><text x="7" y="18.6" font-size="3" text-anchor="middle" font-weight="900" fill="#fff">${res.safe ? 'GÜVENDE' : '%' + Math.round(res.e * 100) + ' SİNYAL'}</text>` : ''}</g>`);
+    }
+    document.querySelectorAll('#tray .tok').forEach(t => { t.classList.toggle('placed', !!pos[t.dataset.k]); t.classList.toggle('sel', sel === t.dataset.k); });
+    $('hSub').disabled = !!revealed || !(pos.baby && pos.cat);
+    if (!revealed) $('hMsg').textContent = pos.baby && pos.cat ? 'Hazırsan GÖNDER.' : sel ? 'Şimdi odada bir yere dokun.' : 'Bebeği ve kediyi odaya sürükle.';
+  }
+  function submit() {
+    if (revealed || !G || G.name !== 'home') return;
+    tm.stop();
+    revealed = {}; let score = 0;
+    for (const k of ['baby', 'cat']) {
+      const p = pos[k];
+      if (!p) { revealed[k] = { e: 1, safe: false }; continue; }
+      const e = exposure(p.x, p.y); revealed[k] = { e, safe: e < 0.06 };
+      score += 50 * Math.max(0, 1 - e / 0.7);
+    }
+    let crowd = false;
+    if (pos.baby && pos.cat && Math.hypot(pos.baby.x - pos.cat.x, pos.baby.y - pos.cat.y) < 14) { score -= 30; crowd = true; }
+    $('fields').style.transition = 'opacity .8s'; $('fields').setAttribute('opacity', '1');
+    renderPlaced();
+    const safeN = ['baby', 'cat'].filter(k => revealed[k].safe).length;
+    const s = finishGame('home', score); G = null;
+    $('hMsg').textContent = `Görünmeyen alanlar ortaya çıktı · ${safeN}/2 güvende${crowd ? ' · ikisini aynı yere koydun' : ''}`;
+    $('hSub').textContent = `${s} / 100 · DEVAM →`; $('hSub').disabled = false;
+    $('hSub').onclick = () => showResult('home', s, `${safeN}/2 karakter güvenli bölgede.${crowd ? ' Aynı köşeye sıkıştırmak −30.' : ''} Alanlar kurgusaldır.`);
+  }
+  return {
+    start() {
+      pos = { baby: null, cat: null }; sel = null; revealed = null;
+      $('room').innerHTML = roomSvg();
+      $('tray').innerHTML = ['baby', 'cat'].map(k => `<button class="tok" data-k="${k}" aria-label="${k === 'baby' ? 'Bebek' : 'Yavru kedi'}">${TOK[k]}</button>`).join('');
+      document.querySelectorAll('#tray .tok').forEach(t => draggable(t, { enabled: () => !revealed, onDrop: (x, y) => place(t.dataset.k, x, y), onTap: () => { sel = sel === t.dataset.k ? null : t.dataset.k; renderPlaced(); } }));
+      // odadaki karakterleri yeniden sürükleme / dokun-bırak
+      $('room').onpointerdown = e => {
+        if (revealed) return;
+        const g = e.target.closest('[data-k]');
+        if (g) {
+          e.preventDefault(); const k = g.dataset.k; const room = $('room'); try { room.setPointerCapture(e.pointerId); } catch (err) {}
+          const mv = ev => { const p = toSvg(ev.clientX, ev.clientY); pos[k] = { x: Math.max(6, Math.min(94, p.x)), y: Math.max(6, Math.min(94, p.y)) }; renderPlaced(); };
+          const up = ev => { room.removeEventListener('pointermove', mv); room.removeEventListener('pointerup', up); room.removeEventListener('pointercancel', up); };
+          room.addEventListener('pointermove', mv); room.addEventListener('pointerup', up); room.addEventListener('pointercancel', up);
+        } else if (sel) place(sel, e.clientX, e.clientY);
+      };
+      $('hSub').textContent = 'GÖNDER'; $('hSub').onclick = submit;
+      renderPlaced(); show('gHome');
+      G = { name: 'home', stop() { tm.stop(); } };
+      tm = timer(DUR.home, $('hT'), $('hTb'), null, submit);
+    }
+  };
+})();
+
+// ================= TOASTER =================
+const Toaster = (() => {
+  const MATS = [
+    { k: 'steel', n: 'Çelik', svg: '<svg viewBox="0 0 40 30"><defs><linearGradient id="st" x1="0" x2="1"><stop offset="0" stop-color="#8d949c"/><stop offset=".45" stop-color="#eef1f4"/><stop offset="1" stop-color="#7b828a"/></linearGradient></defs><rect x="3" y="5" width="34" height="20" rx="2" fill="url(#st)" stroke="#111" stroke-width="2"/><path d="M8 10l20 10M14 8l18 9" stroke="#fff" stroke-width="1.2" opacity=".8"/></svg>' },
+    { k: 'copper', n: 'Bakır', svg: '<svg viewBox="0 0 40 30"><path d="M4 24c6-14 10 4 16-8s10 6 16-10" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/><path d="M4 24c6-14 10 4 16-8s10 6 16-10" fill="none" stroke="#d9783a" stroke-width="3.4" stroke-linecap="round"/></svg>' },
+    { k: 'mica', n: 'Mika', svg: '<svg viewBox="0 0 40 30"><path d="M6 8l26-3 3 17-26 4z" fill="#f2c879" fill-opacity=".55" stroke="#111" stroke-width="2"/><path d="M4 12l26-3 3 17-26 4z" fill="#e8b24f" fill-opacity=".55" stroke="#111" stroke-width="2"/></svg>' },
+    { k: 'nichrome', n: 'Isıtıcı alaşım', svg: '<svg viewBox="0 0 40 30"><path d="M3 15h4l3-9 4 18 4-18 4 18 4-18 4 18 3-9h4" fill="none" stroke="#111" stroke-width="4.4" stroke-linejoin="round"/><path d="M3 15h4l3-9 4 18 4-18 4 18 4-18 4 18 3-9h4" fill="none" stroke="#ff5a1f" stroke-width="2" stroke-linejoin="round"/></svg>' },
+    { k: 'plastic', n: 'Plastik', svg: '<svg viewBox="0 0 40 30"><circle cx="11" cy="14" r="7" fill="#111"/><circle cx="25" cy="11" r="6" fill="#2c6bf2" stroke="#111" stroke-width="2"/><circle cx="29" cy="22" r="5" fill="#f9a3cf" stroke="#111" stroke-width="2"/><circle cx="9" cy="12" r="2" fill="#fff" opacity=".6"/></svg>' }
+  ];
+  // bölge: x,y = yüzde konum (tWrap içinde); ans = doğru malzeme
+  const ZONES = [
+    { k: 'body', n: 'Dış gövde', ans: 'steel', x: 17, y: 11 },
+    { k: 'coil', n: 'Isıtma teli', ans: 'nichrome', x: 83, y: 11 },
+    { k: 'board', n: 'Yalıtım plakası', ans: 'mica', x: 17, y: 89 },
+    { k: 'handle', n: 'Kol, düğme, fiş', ans: 'plastic', x: 50, y: 89 },
+    { k: 'cable', n: 'Kablo iletkeni', ans: 'copper', x: 83, y: 89 }
+  ];
+  let place, tm, sel, submitted;
+  // parçalar dağınık (exploded) çizilir; birleşince merkeze kayar
+  const PARTS = [
+    { k: 'body', d: 'translate(-62 -6)', svg: '<path d="M110 120 h140 a24 24 0 0 1 24 24 v80 h-188 v-80 a24 24 0 0 1 24-24z" fill="#cfd5db" stroke="#111" stroke-width="4"/><rect x="130" y="112" width="38" height="12" rx="4" fill="#111"/><rect x="192" y="112" width="38" height="12" rx="4" fill="#111"/><path d="M104 150h150" stroke="#fff" stroke-width="5" opacity=".7"/>' },
+    { k: 'coil', d: 'translate(92 -58)', svg: '<path d="M128 172 l8 -20 8 20 8 -20 8 20 8 -20 8 20 8 -20 8 20 8 -20 8 20 8 -20 8 20 8 -20 8 20" fill="none" stroke="#111" stroke-width="6"/><path d="M128 172 l8 -20 8 20 8 -20 8 20 8 -20 8 20 8 -20 8 20 8 -20 8 20 8 -20 8 20 8 -20 8 20" fill="none" stroke="#ff5a1f" stroke-width="3"/>' },
+    { k: 'board', d: 'translate(-40 74)', svg: '<rect x="122" y="146" width="116" height="40" rx="4" fill="#f2c879" fill-opacity=".8" stroke="#111" stroke-width="3"/><path d="M130 156h100M130 166h100M130 176h100" stroke="#b8862f" stroke-width="1.5"/>' },
+    { k: 'cable', d: 'translate(-10 40)', svg: '<path d="M262 200 c30 0 40 30 70 20" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round"/><path d="M262 200 c30 0 40 30 70 20" fill="none" stroke="#d9783a" stroke-width="3" stroke-linecap="round"/>' },
+    { k: 'handle', d: 'translate(24 -8)', svg: '<rect x="274" y="160" width="16" height="30" rx="5" fill="#111"/><circle cx="282" cy="205" r="8" fill="#2c6bf2" stroke="#111" stroke-width="3"/><rect x="326" y="210" width="18" height="16" rx="3" fill="#111"/><path d="M344 214h8M344 222h8" stroke="#111" stroke-width="3"/>' }
+  ];
+  function svg() {
+    return `<g transform="translate(180 165) scale(.82) translate(-180 -165)"><g id="bread" style="opacity:0;transition:opacity .3s"><rect class="toast" id="br1" x="138" y="150" width="34" height="52" rx="10" fill="#f4dca6" stroke="#111" stroke-width="3"/><rect class="toast" id="br2" x="190" y="150" width="34" height="52" rx="10" fill="#f4dca6" stroke="#111" stroke-width="3"/></g>
+      ${PARTS.map(p => `<g class="part" id="pt_${p.k}" style="transform:${p.d.replace(/translate\((\S+) (\S+)\)/, 'translate($1px,$2px)')}">${p.svg}</g>`).join('')}</g>`;
+  }
+  function render() {
+    $('tWrap').querySelectorAll('.zone').forEach(z => z.remove());
+    for (const z of ZONES) {
+      const m = MATS.find(x => x.k === place[z.k]);
+      const res = submitted ? (place[z.k] === z.ans ? 'good' : 'wrong') : '';
+      $('tWrap').insertAdjacentHTML('beforeend', `<div class="zone ${res}" data-z="${z.k}" style="left:${z.x}%;top:${z.y}%"><span>${z.n}</span><span class="slot">${m ? `<span class="mat" data-m="${m.k}">${m.svg}${m.n}</span>` : ''}</span>${res === 'wrong' ? `<span class="fix">Doğru: ${MATS.find(x => x.k === z.ans).n}</span>` : ''}</div>`);
+    }
+    const used = new Set(Object.values(place));
+    $('mats').querySelectorAll('.mat').forEach(b => { b.classList.toggle('used', used.has(b.dataset.m)); b.classList.toggle('sel', sel === b.dataset.m); });
+    $('tSub').disabled = !!submitted || used.size < 5;
+    if (!submitted) $('tMsg').textContent = used.size < 5 ? (sel ? 'Şimdi bir parçaya dokun.' : `Malzemeleri parçalara sürükle · ${used.size}/5`) : 'Hepsi yerinde. GÖNDER.';
+  }
+  function zoneAt(x, y) { const el = document.elementFromPoint(x, y); return el && el.closest('.zone'); }
+  function put(mk, zk) {
+    for (const k in place) if (place[k] === mk) delete place[k];
+    if (zk) place[zk] = mk;
+    sel = null; blip(600, .05); render();
+  }
+  function submit() {
+    if (submitted || !G || G.name !== 'toaster') return;
+    tm.stop(); submitted = true;
+    const ok = ZONES.filter(z => place[z.k] === z.ans).length;
+    const s = finishGame('toaster', ok * 20); G = null;
+    render();
+    $('tMsg').textContent = `${ok}/5 doğru. Tost makinesi birleşiyor…`;
+    $('tAfter').innerHTML = `<div class="schema"><b>Doğru şema</b><br>${ZONES.map(z => `${z.n} → <b>${MATS.find(m => m.k === z.ans).n}</b>`).join('<br>')}</div>`;
+    // birleşme + kızarmış ekmek animasyonu
+    setTimeout(() => {
+      $('tWrap').querySelectorAll('.zone').forEach(z => { z.style.transition = 'opacity .5s'; z.style.opacity = '0'; });
+      $('tSvg').classList.add('assembled'); PARTS.forEach(p => { $('pt_' + p.k).style.transform = 'translate(0,0)'; });
+      setTimeout(() => { $('bread').style.opacity = '1'; ['br1', 'br2'].forEach((b, i) => { const el = $(b); el.style.transform = 'translateY(-62px)'; el.style.fill = '#c47a2c'; }); blip(1400, .25, 'triangle', .1); $('tMsg').textContent = `${ok}/5 doğru. Tost hazır.`; }, 1100);
+    }, 1600);
+    $('tSub').textContent = `${s} / 100 · DEVAM →`; $('tSub').disabled = false;
+    $('tSub').onclick = () => showResult('toaster', s, `${ok}/5 malzeme doğru yerde. Ucuz bir ürünün gerçek bedeli nedir?`);
+  }
+  return {
+    start() {
+      place = {}; sel = null; submitted = false;
+      $('tSvg').classList.remove('assembled'); $('tSvg').innerHTML = svg(); $('tAfter').innerHTML = '';
+      $('mats').innerHTML = MATS.map(m => `<button class="mat" data-m="${m.k}">${m.svg}<span>${m.n}</span></button>`).join('');
+      let hot = null;
+      const setHot = z => { if (hot !== z) { hot && hot.classList.remove('hot'); hot = z; hot && hot.classList.add('hot'); } };
+      $('mats').querySelectorAll('.mat').forEach(b => draggable(b, { enabled: () => !submitted,
+        onMove: (x, y) => setHot(zoneAt(x, y)),
+        onDrop: (x, y) => { setHot(null); const z = zoneAt(x, y); if (z) put(b.dataset.m, z.dataset.z); },
+        onTap: () => { sel = sel === b.dataset.m ? null : b.dataset.m; render(); } }));
+      // bölgeye dokunma: seçili malzemeyi koy veya yerleştirileni geri al / taşı
+      $('tWrap').onpointerdown = e => {
+        if (submitted) return;
+        const z = e.target.closest('.zone'); if (!z) return;
+        const placedM = e.target.closest('.zone .mat');
+        if (sel) { put(sel, z.dataset.z); return; }
+        if (placedM) {
+          e.preventDefault(); const mk = placedM.dataset.m; const sx = e.clientX, sy = e.clientY; let moved = false, ghost;
+          const mv = ev => { if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) { moved = true; ghost = placedM.cloneNode(true); ghost.classList.add('drag-ghost'); document.body.appendChild(ghost); } if (moved) { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; setHot(zoneAt(ev.clientX, ev.clientY)); } };
+          const up = ev => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); ghost && ghost.remove(); setHot(null); if (moved) { const t = zoneAt(ev.clientX, ev.clientY); put(mk, t ? t.dataset.z : null); } else put(mk, null); };
+          window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+        }
+      };
+      $('tSub').textContent = 'GÖNDER'; $('tSub').onclick = submit;
+      render(); show('gToaster');
+      G = { name: 'toaster', stop() { tm.stop(); } };
+      tm = timer(DUR.toaster, $('tT'), $('tTb'), null, submit);
+    }
+  };
+})();
+
+// Önizleme modu (puan kaydetmez): /?dev=attach | home | toaster
+if (DEVG) { const _f = finishGame; finishGame = (g, sc) => { local = { game: g, phase: 'result' }; return Math.max(0, Math.min(100, Math.round(sc))); }; setTimeout(() => startGame(DEVG), 200); }
+// Sonuç ekranında / bitmiş durumda sıralama canlı güncellensin
+setInterval(() => { if (S && me && S.phase === 'games' && !nextGame() && !local) renderDone(); }, 1500);
+}
+</script>
+</body></html>

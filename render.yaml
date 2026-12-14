@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: uncsrry-live
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: HOST_PASSWORD
+        sync: false

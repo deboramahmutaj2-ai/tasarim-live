@@ -1,0 +1,21 @@
+{
+  "name": "uncsrry-live",
+  "version": "1.0.0",
+  "description": "UNCSRRY. sunucu kontroll\u00fc interaktif sunum + 3 \u00fcr\u00fcn testi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "public": "node start-public.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "qrcode-generator": "^1.4.4",
+    "ws": "^8.23.2"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "cloudflared": "^0.7.1"
+  }
+}
